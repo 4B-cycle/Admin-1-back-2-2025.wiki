@@ -25,4 +25,3 @@ Active Internet connections (only servers)
 Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
 udp        0      0 0.0.0.0:67              0.0.0.0:*                           531/dhcpd           
 
-
