@@ -20,8 +20,30 @@ ici nous pouvons observer que notre machine arrive à joindre la machine distant
 
 **Couche transport**
 Ensuite dans une logique de troubleshooting couche/couche nous allons tester la couche transport en 1er lieu avec la commande netstat -nltpu
-``root@dhcp:/etc/dhcp# netstat -nltpu
+```
+root@dhcp:/etc/dhcp# netstat -nltpu
 Active Internet connections (only servers)
 Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
-udp        0      0 0.0.0.0:67              0.0.0.0:*                           531/dhcpd ``          
+udp        0      0 0.0.0.0:67              0.0.0.0:*                           531/dhcpd ```          
+Ici on remarque bien que le processus dhcpd avec le PID 531 fonctionne bien sur le port 67 ce qui est normal et il est à l'écoute sur toutes ses interfaces, et pour finir il acceptes les requêtes via toutes les adresses externes.
 
+
+Pour confirmer cela on peut également vérifier les traces Wireshark
+
+<img width="1918" height="920" alt="GNS3-Admin-I-2024-2025-11-25-21-11-45" src="https://github.com/user-attachments/assets/9a24e94b-70f4-4bf9-abc2-707f211c9f86" />
+
+
+
+## Couche applicative (DNS)
+
+Comme la connectivité IP est fonctionnelle, l’échec du `ping www.google.com` vient probablement de la résolution de noms.
+
+Depuis le poste « direction », on teste directement le résolveur DNS avec `dig` :
+<img width="1918" height="920" alt="GNS3-Admin-I-2024-2025-11-25-20-37-55" src="https://github.com/user-attachments/assets/97de2a20-ca9a-42ce-b92e-0495c00bccf5" />
+
+Résultat attendu : un statut `NOERROR` et au moins une adresse IP dans la section ANSWER.
+Résultat obtenu : le serveur répond avec le statut `REFUSED` et un avertissement « recursion requested but not available ».
+Conclusion : le serveur DNS est joignable, mais il refuse les requêtes récursives du client. Le problème se situe donc au niveau de la configuration du DNS (ou de son intégration dans le bon réseau).
+
+Pour aller plus loin, on inspecte la configuration IP du serveur DNS (par exemple avec `ip a`) et on constate que son interface est configurée dans le réseau `192.168.1.0/24` au lieu du réseau `192.168.0.0/24` attendu par le schéma du labo.
+Cette incohérence d’adressage explique pourquoi le comportement du serveur DNS ne correspond pas aux attentes.
