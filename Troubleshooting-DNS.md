@@ -24,7 +24,8 @@ Ensuite dans une logique de troubleshooting couche/couche nous allons tester la 
 root@dhcp:/etc/dhcp# netstat -nltpu
 Active Internet connections (only servers)
 Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
-udp        0      0 0.0.0.0:67              0.0.0.0:*                           531/dhcpd ```          
+udp        0      0 0.0.0.0:67              0.0.0.0:*                           531/dhcpd
+```          
 Ici on remarque bien que le processus dhcpd avec le PID 531 fonctionne bien sur le port 67 ce qui est normal et il est à l'écoute sur toutes ses interfaces, et pour finir il acceptes les requêtes via toutes les adresses externes.
 
 
@@ -39,6 +40,7 @@ Pour confirmer cela on peut également vérifier les traces Wireshark
 Comme la connectivité IP est fonctionnelle, l’échec du `ping www.google.com` vient probablement de la résolution de noms.
 
 Depuis le poste « direction », on teste directement le résolveur DNS avec `dig` :
+
 <img width="1918" height="920" alt="GNS3-Admin-I-2024-2025-11-25-20-37-55" src="https://github.com/user-attachments/assets/97de2a20-ca9a-42ce-b92e-0495c00bccf5" />
 
 Résultat attendu : un statut `NOERROR` et au moins une adresse IP dans la section ANSWER.
