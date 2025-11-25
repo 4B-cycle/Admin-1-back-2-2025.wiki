@@ -20,8 +20,8 @@ ici nous pouvons observer que notre machine arrive à joindre la machine distant
 
 **Couche transport**
 Ensuite dans une logique de troubleshooting couche/couche nous allons tester la couche transport en 1er lieu avec la commande netstat -nltpu
-root@dhcp:/etc/dhcp# netstat -nltpu
+``root@dhcp:/etc/dhcp# netstat -nltpu
 Active Internet connections (only servers)
 Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
-udp        0      0 0.0.0.0:67              0.0.0.0:*                           531/dhcpd           
+udp        0      0 0.0.0.0:67              0.0.0.0:*                           531/dhcpd ``          
 
