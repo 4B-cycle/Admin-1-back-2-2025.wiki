@@ -27,7 +27,7 @@ Effectuer un `ping` vers un hôte distant.
 ![Capture ping 8.8.8.8](https://github.com/user-attachments/assets/5d112df9-98e6-4e91-bbe0-bcc03a7810ee)
 
 Ici on peut observer que la machine direction arrive à joindre la machine distante 8.8.8.8.
-
+La machine peut également effectuer un ping vers le serveur DNS (192.168.0.2)
 ### Couche transport
 
 Ensuite, dans une logique de troubleshooting couche par couche, on teste la couche transport avec la commande `netstat -nltpu` sur le serveur DHCP :
