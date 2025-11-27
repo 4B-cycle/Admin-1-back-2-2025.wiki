@@ -49,13 +49,49 @@ Comme la connectivité IP est fonctionnelle, l’échec du `ping www.google.com`
 
 Depuis le poste « direction », on teste directement le résolveur DNS avec `dig` :
 
-<img width="803" height="571" alt="GNS3-Admin-I-2024-2025-11-25-20-40-37" src="https://github.com/user-attachments/assets/f8212922-a409-4820-a9e4-229e24884853" />
+
 
 
 Résultat attendu : un statut `NOERROR` et au moins une adresse IP dans la section ANSWER.
 
+```
+root@direction:/# dig @192.168.0.2 www.google.com
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.2 www.google.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 29528
+;; flags: qr rd ra; QUERY: 1, ANSWER: 6, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 724652fed79cf00f0100000069282277cc661876fc8803bd (good)
+;; QUESTION SECTION:
+;www.google.com.			IN	A
+
+;; ANSWER SECTION:
+www.google.com.		300	IN	A	74.125.71.99
+www.google.com.		300	IN	A	74.125.71.105
+www.google.com.		300	IN	A	74.125.71.106
+www.google.com.		300	IN	A	74.125.71.103
+www.google.com.		300	IN	A	74.125.71.104
+www.google.com.		300	IN	A	74.125.71.147
+
+;; Query time: 35 msec
+;; SERVER: 192.168.0.2#53(192.168.0.2) (UDP)
+;; WHEN: Thu Nov 27 10:05:43 UTC 2025
+;; MSG SIZE  rcvd: 167
+
+root@direction:/# 
+
+```
+
 Résultat obtenu : le serveur répond avec le statut `REFUSED` et un avertissement « recursion requested but not available ».
 Conclusion : le serveur DNS est joignable, mais il refuse les requêtes récursives du client. Le problème se situe donc au niveau de la configuration du DNS (ou de son intégration dans le bon réseau).
+
+<img width="804" height="505" alt="GNS3-Admin-I-2024-2025-11-25-20-37-55" src="https://github.com/user-attachments/assets/e118ad95-b6d3-4135-8b65-eb86785fcd60" />
+
 
 Pour aller plus loin, on inspecte la configuration IP du serveur DNS (par exemple avec `ip a`) et on constate que son interface est configurée dans le réseau `192.168.1.0/24` au lieu du réseau `192.168.0.0/24` attendu par le schéma du labo.
 Cette incohérence d’adressage explique pourquoi le comportement du serveur DNS ne correspond pas aux attentes.
