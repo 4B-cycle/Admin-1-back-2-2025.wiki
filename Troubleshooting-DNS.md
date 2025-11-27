@@ -19,7 +19,10 @@
 Le plus simple est de commencer couche par couche : couche réseau, couche transport, couche applicative
 **Connectivité réseau**
 Effectuer un ping vers un hôte distant.
-<img width="1918" height="920" alt="GNS3-Admin-I-2024-2025-11-25-20-59-22" src="https://github.com/user-attachments/assets/337ef0f3-bbad-488f-948e-f97132da4f02" />
+
+
+<img width="813" height="415" alt="GNS3-Admin-I-2024-2025-11-25-20-59-22" src="https://github.com/user-attachments/assets/5d112df9-98e6-4e91-bbe0-bcc03a7810ee" />
+
 ici nous pouvons observer que notre machine arrive à joindre la machine distante 8.8.8.8
 
 **Couche transport**
@@ -33,10 +36,11 @@ udp        0      0 0.0.0.0:67              0.0.0.0:*                           
 Ici on remarque bien que le processus dhcpd avec le PID 531 fonctionne bien sur le port 67 ce qui est normal et il est à l'écoute sur toutes ses interfaces, et pour finir il acceptes les requêtes via toutes les adresses externes.
 
 
-Pour confirmer cela on peut également vérifier les traces Wireshark
+Pour confirmer cela on peut également vérifier les traces Wireshark. On voit bien que le client possède l'IP 192.168.0.12 et que le serveur DNS a l'IP 192.168.0.2
 
-<img width="1918" height="920" alt="GNS3-Admin-I-2024-2025-11-25-21-11-45" src="https://github.com/user-attachments/assets/9a24e94b-70f4-4bf9-abc2-707f211c9f86" />
 
+
+<img width="975" height="706" alt="GNS3-Admin-I-2024-2025-11-27-10-59-45" src="https://github.com/user-attachments/assets/6f459b9c-5470-4ba8-8a20-ea9743143ed6" />
 
 
 ## Couche applicative (DNS)
@@ -45,9 +49,11 @@ Comme la connectivité IP est fonctionnelle, l’échec du `ping www.google.com`
 
 Depuis le poste « direction », on teste directement le résolveur DNS avec `dig` :
 
-<img width="1918" height="920" alt="GNS3-Admin-I-2024-2025-11-25-20-37-55" src="https://github.com/user-attachments/assets/97de2a20-ca9a-42ce-b92e-0495c00bccf5" />
+<img width="803" height="571" alt="GNS3-Admin-I-2024-2025-11-25-20-40-37" src="https://github.com/user-attachments/assets/f8212922-a409-4820-a9e4-229e24884853" />
+
 
 Résultat attendu : un statut `NOERROR` et au moins une adresse IP dans la section ANSWER.
+
 Résultat obtenu : le serveur répond avec le statut `REFUSED` et un avertissement « recursion requested but not available ».
 Conclusion : le serveur DNS est joignable, mais il refuse les requêtes récursives du client. Le problème se situe donc au niveau de la configuration du DNS (ou de son intégration dans le bon réseau).
 
