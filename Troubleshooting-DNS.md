@@ -10,7 +10,9 @@
 * * démarrer le serveur dhcp : se déplacer dans le répertoire etc/dhcp et lancer la commande dhcpd (-d pour avoir les infos en 1er plans)
 * * démarrer le serveur dns : se déplacer dans le répertoire etc/bind et lancer la commande named (-g pour avoir les infos en 1er plans)
 * * Utiliser le poste direction par exemple et effectuer un ping www.google.com pour simuler une recherche internet. Le ping échoue
-<img width="1918" height="920" alt="GNS3-Admin-I-2024-2025-11-25-20-37-20" src="https://github.com/user-attachments/assets/91f7837e-8c3f-43d0-91e0-56e4896e2e30" />
+
+
+<img width="813" height="355" alt="GNS3-Admin-I-2024-2025-11-25-20-37-20" src="https://github.com/user-attachments/assets/71b9b3e4-198c-473b-b4a4-ef7161e25b2a" />
 
 # 2. Collecte des symptômes
 
