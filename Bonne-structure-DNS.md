@@ -108,3 +108,4 @@ Quand on réessaie un ping vers www.google.com depuis la machine direction, il f
 Ensuite le test de `dig` :
 
 ![Test dig réussi](https://github.com/user-attachments/assets/f98627d9-f746-4a4d-9412-a59886d72d08)
+Donc maintenant le client peut à nouveau aller sur internet sans problème
