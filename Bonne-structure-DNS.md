@@ -1,8 +1,8 @@
 # Troubleshooting DNS
 
 * Auteur : B. Eloin
-* Date : 25 novembre 2025
-* Usage des IAG : Correction orthographique et amélioration de la formulation
+* Date : 26 novembre 2025
+* Usage des IAG : Correction orthographique et reformulation
 
 ## 1. Bug Report
 
