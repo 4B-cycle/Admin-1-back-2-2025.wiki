@@ -18,15 +18,15 @@
 
 Le plus simple est de commencer couche par couche : couche réseau, couche transport, couche applicative
 **Connectivité réseau**
-Effectuer un ping vers un hôte distant.
+Effectuer un `ping` vers un hôte distant.
 
 
 <img width="813" height="415" alt="GNS3-Admin-I-2024-2025-11-25-20-59-22" src="https://github.com/user-attachments/assets/5d112df9-98e6-4e91-bbe0-bcc03a7810ee" />
 
-ici nous pouvons observer que notre machine arrive à joindre la machine distante 8.8.8.8
+ici nous pouvons observer que notre machine direction arrive à joindre la machine distante 8.8.8.8
 
 **Couche transport**
-Ensuite dans une logique de troubleshooting couche/couche nous allons tester la couche transport en 1er lieu avec la commande netstat -nltpu
+Ensuite dans une logique de troubleshooting couche/couche nous allons tester la couche transport en 1er lieu avec la commande `netstat -nltpu` sur le serveur `dhcp`
 ```
 root@dhcp:/etc/dhcp# netstat -nltpu
 Active Internet connections (only servers)
@@ -36,7 +36,7 @@ udp        0      0 0.0.0.0:67              0.0.0.0:*                           
 Ici on remarque bien que le processus dhcpd avec le PID 531 fonctionne bien sur le port 67 ce qui est normal et il est à l'écoute sur toutes ses interfaces, et pour finir il acceptes les requêtes via toutes les adresses externes.
 
 
-Pour confirmer cela on peut également vérifier les traces Wireshark. On voit bien que le client possède l'IP 192.168.0.12 et que le serveur DNS a l'IP 192.168.0.2
+Pour confirmer cela on peut également vérifier les traces `Wireshark` entre le client direction et le switch. On voit bien que le client possède l'IP `192.168.0.12` et que le serveur DNS a l'IP `192.168.0.2`
 
 
 
@@ -84,7 +84,6 @@ www.google.com.		300	IN	A	74.125.71.147
 ;; MSG SIZE  rcvd: 167
 
 root@direction:/# 
-
 ```
 
 Résultat obtenu : le serveur répond avec le statut `REFUSED` et un avertissement « recursion requested but not available ».
@@ -92,6 +91,42 @@ Conclusion : le serveur DNS est joignable, mais il refuse les requêtes récursi
 
 <img width="804" height="505" alt="GNS3-Admin-I-2024-2025-11-25-20-37-55" src="https://github.com/user-attachments/assets/e118ad95-b6d3-4135-8b65-eb86785fcd60" />
 
+# 3. Identification et description du problème
+Synthèse des indices
+D'après les tests, la connectivité réseau est bonne (le ping 8.8.8.8 fonctionne) et le serveur DNS est bien joignable puisqu'il répond aux requêtes.
+Cependant, la commande `dig` échoue avec un statut REFUSED et affiche l'avertissement : « recursion requested but not available ».
 
-Pour aller plus loin, on inspecte la configuration IP du serveur DNS (par exemple avec `ip a`) et on constate que son interface est configurée dans le réseau `192.168.1.0/24` au lieu du réseau `192.168.0.0/24` attendu par le schéma du labo.
-Cette incohérence d’adressage explique pourquoi le comportement du serveur DNS ne correspond pas aux attentes.
+Hypothèse
+Le problème vient d'une restriction dans la configuration du serveur DNS. Il est configuré pour refuser les requêtes récursives venant du réseau.
+Le serveur reçois les requêtes, mais il a l'ordre de ne pas aller chercher les réponses sur Internet.
+
+Lien entre les indices et l'hypothèse
+C'est le message d'erreur de dig qui est la preuve principale. Si le serveur était éteint ou mal adressé,on aurait eu un « Timeout ». Ici, il y a un refus. Cela indique que l'option allow-recursion dans le fichier de configuration ne doit pas inclure le réseau (192.168.0.0/24). Il faut donc aller vérifier le fichier named.conf
+
+# 4. Proposition de solution
+Simplement aller dans le fichier de configuration '/etc/bind/named.conf` et modifier le allow-recursion pour le réseau 192.168.0.0 et pas 192.168.1.0
+<img width="489" height="650" alt="GNS3-Admin-I-2024-2025-11-25-20-39-14" src="https://github.com/user-attachments/assets/c2f46b89-64b8-4fe4-b8ea-da7256aef04a" />
+
+Ensuite ici on change le réseau
+```
+options {
+        directory "/var/cache/bind";
+        allow-recursion {
+                        192.168.0.0/24;
+                        127.0.0.1/32;
+        };
+        // Configure the IPs to listen on here.
+        listen-on { any; };
+        listen-on-v6 { none; };
+        pid-file "/var/run/named/named.pid";
+        allow-transfer { none; };
+        dnssec-validation no;
+};
+```
+
+Quand on réaissaie un ping vers www.google.com depuis la machine direction il fonctionne
+
+<img width="813" height="351" alt="GNS3-Admin-I-2024-2025-11-25-20-40-26" src="https://github.com/user-attachments/assets/4cf4875e-0188-430e-9349-0ff3758e6a43" />
+
+Ensuite le test de `dig`
+<img width="803" height="571" alt="GNS3-Admin-I-2024-2025-11-25-20-40-37" src="https://github.com/user-attachments/assets/f98627d9-f746-4a4d-9412-a59886d72d08" />
