@@ -11,7 +11,7 @@ Note : Si vous utilisez une IAG pour autre chose que la correction orthographiqu
 **Description du système :**
 * Serveur : Apache sur Debian (GNS3)
 
-L'entreprise Woodytoys vous contacte car son serveur web (Apache) semble capricieux depuis la dernière maintenance. Le serveur gère toujours deux sites : le site www.woodytoys.lab et le site blog.woodytoys.lab. 
+L'entreprise Woodytoys vous contacte car son serveur web (Apache) semble capricieux depuis la dernière maintenance. Le serveur gère toujours deux sites : le site www.woodytoys.lab et le site blog.woodytoys.lab.
 
 **Le bug observé :**
 
@@ -29,13 +29,16 @@ Le site http://www.woodytoys.lab refuse de s'afficher. Par contre, le blog, quan
 * les logs du services concernés
 
 **Wireshark**
-En interceptant le contenu wireshark lors de la recherche "http://www.woodytoys.lab" on se rend bien compte que la requête arrive au serveur apache mais il n'arrive pas à trouver la bonne page.
+* machine : capture Wireshark entre la machine directeur et le serveur web.
+
+En interceptant le contenu wireshark lors de la recherche "http://www.woodytoys.lab" on se rend bien compte que la requête arrive au serveur apache mais il n'arrive pas à trouver la bonne page. Donc il répond 404 (erreur not found). Tandis que /index.html répond 200 (ok) ce qui est le comportement normal. Donc on peut dire que le serveur web fonctionne bien. Mais il y a un problème quand on met simplement "/" le serveur ne va pas chercher la bonne informations.
 
 <img width="798" height="551" alt="image" src="https://github.com/user-attachments/assets/9159f042-6ca3-45f1-a81c-623a1d320feb" />
 
 
 **Netstat**
-On peut voir que le serveur écoute bien sur le port n°80.
+
+On peut voir que le serveur écoute bien sur le port n°80. Ce qui est le comportement attendu donc il n'y a pas de problème de ce coté là.
 
 ```
 root@www:/etc/apache2# netstat -nltpu
@@ -45,7 +48,8 @@ tcp6       0      0 :::80                   :::*                    LISTEN      
 ```
 
 **log apache**
-Nous pouvons voir que dans le fichier ```access.log``` il y a une erreur 404 pour / et un status 200 (ok) lorsqu'on fait /index.html 
+
+Nous pouvons voir que dans le fichier ```access.log``` il y a une erreur 404 pour "/" et un status 200 (ok) lorsqu'on fait "/index.html". Ce qui nous prouve bien que lors de la maintenance le stagiaire a dû modifier quelque chose lorsqu'on arrive sur la page de base. 
 ```
 root@www:/var/log/apache2/www# cat access.log 
 192.168.0.12 - - [14/Jan/2026:16:15:44 +0000] "GET / HTTP/1.1" 404 413 "-" "Links (2.20.2; Linux 6.8.0-87-generic x86_64; GNU C 9.2.1; text)"
@@ -55,9 +59,9 @@ root@www:/var/log/apache2/www# cat access.log
 
 ## 3. Identification et description du problème
 
-* Avec Wireshark, on voit que la requête `GET /` arrive bien au serveur, qui répond `HTTP/1.1 404 Not Found`.
+* Avec Wireshark, on voit que la requête `GET /` arrive bien au serveur, qui répond `HTTP/1.1 404 Not Found` Donc le serveur est bien fonctionnel mais le "/" ne fait pas bien son boulot.
 * Avec les logs Apache, on voit que `GET /` renvoie 404 (erreur not found) alors que `GET /index.html` renvoie 200 (ok).
-* Avec netstat, on voit qu’Apache écoute correctement sur le port 80.
+* Avec netstat, on voit qu’Apache écoute correctement sur le port 80 ce qui est normal.
 
 Normalement, quand on tape juste http://www.woodytoys.lab (sans nom de fichier), Apache devrait automatiquement afficher le fichier index.html. Mais ici, ça ne fonctionne plus : Apache cherche quelque chose d'autre et ne trouve rien (erreur 404). Le fichier index.html existe bien et fonctionne (puisqu'on peut y accéder directement), mais Apache ne sait plus qu'il doit l'utiliser comme page par défaut quand on demande juste /.
 
@@ -69,11 +73,18 @@ Le stagiaire a probablement modifié ou supprimé quelque chose dans la configur
 
 ## 4. Proposition de solution
 
-Une fois le problème identifié, il faut le corriger.
+Quand on va dans le fichier du site (www-woodytoys-lab.conf) on peut voir que le directoryIndex est mis pour home.html. Hors il faut qu'il pointe vers le fichier index.html. Ceci explique pourquoi on pouvait toujours accéder au site en spécifiant /index.html.
 
-Expliquez les changements effectués pour rétablir l'état attendu du système.
+<img width="811" height="468" alt="image" src="https://github.com/user-attachments/assets/794921f7-9a61-4a87-b5a6-0d76babfe67f" />
 
-Validez votre résolution :
 
-* donnez les commandes à utiliser pour prouver que le bug est résolu.
-* montrer une preuve (screenshot) que c'est bien le cas
+Ici j'ai remplacer par le fichier index.html
+
+<img width="800" height="450" alt="image" src="https://github.com/user-attachments/assets/3d383886-31ed-41ff-a991-750292b91574" />
+
+
+
+
+Après avoir redémarrer le serveur (apache2ctl restart) plus besoin de spécifier /index.html. On arrive directement sur la page par défaut.
+
+<img width="484" height="360" alt="image" src="https://github.com/user-attachments/assets/3dbf1f4f-f52b-4636-9d81-3f3c0e75a8a3" />
