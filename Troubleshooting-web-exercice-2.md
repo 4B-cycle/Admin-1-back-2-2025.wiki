@@ -14,7 +14,7 @@ L'entreprise Woodytoys vous contacte car son serveur web (Apache) semble caprici
 
 **Le bug observé :**
 
-Le site http://www.woodytoys.lab refuse de s'afficher. Par contre, le blog, quant à lui, ne semble pas touché par la même bizarrerie. Et quand on indique directement l'url complète www.woodytoys.lab/index.html le site fonctionne 
+Le site http://www.woodytoys.lab refuse de s'afficher. Par contre, le blog, quant à lui, ne semble pas touché par la même bizarrerie. Et quand on indique directement l'url complète www.woodytoys.lab/index.html le site fonctionne et s'affiche correctement.
 
 <img width="594" height="145" alt="image" src="https://github.com/user-attachments/assets/93cf94b0-da5d-43e4-a05e-f0f0f56863d4" />
 
