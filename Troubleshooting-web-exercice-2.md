@@ -49,7 +49,7 @@ tcp6       0      0 :::80                   :::*                    LISTEN      
 
 **log apache**
 
-Nous pouvons voir que dans le fichier ```access.log``` il y a une erreur 404 pour "/" et un status 200 (ok) lorsqu'on fait "/index.html". Ce qui nous prouve bien que lors de la maintenance le stagiaire a dû modifier quelque chose lorsqu'on arrive sur la page de base. 
+Nous pouvons voir que dans le fichier ```access.log``` il y a une erreur 404 pour "/" et un status 200 (ok) lorsqu'on fait "/index.html". Ce qui nous prouve bien que lors de la maintenance le stagiaire a dû modifier quelque chose lorsqu'on arrive sur la page par défaut. 
 ```
 root@www:/var/log/apache2/www# cat access.log 
 192.168.0.12 - - [14/Jan/2026:16:15:44 +0000] "GET / HTTP/1.1" 404 413 "-" "Links (2.20.2; Linux 6.8.0-87-generic x86_64; GNU C 9.2.1; text)"
@@ -73,18 +73,18 @@ Le stagiaire a probablement modifié ou supprimé quelque chose dans la configur
 
 ## 4. Proposition de solution
 
-Quand on va dans le fichier du site (www-woodytoys-lab.conf) on peut voir que le directoryIndex est mis pour home.html. Hors il faut qu'il pointe vers le fichier index.html. Ceci explique pourquoi on pouvait toujours accéder au site en spécifiant /index.html.
+Quand on va dans le fichier du site (www-woodytoys-lab.conf) on peut voir que le `DirectoryIndex` est mis pour `home.html`. Hors il faut qu'il pointe vers le fichier index.html. Ceci explique pourquoi on pouvait toujours accéder au site en spécifiant /index.html.
 
 <img width="811" height="468" alt="image" src="https://github.com/user-attachments/assets/794921f7-9a61-4a87-b5a6-0d76babfe67f" />
 
 
-Ici j'ai remplacer par le fichier index.html
+Ici j'ai remplacer par le fichier `index.html`
 
 <img width="800" height="450" alt="image" src="https://github.com/user-attachments/assets/3d383886-31ed-41ff-a991-750292b91574" />
 
 
 
 
-Après avoir redémarrer le serveur (apache2ctl restart) plus besoin de spécifier /index.html. On arrive directement sur la page par défaut.
+Après avoir redémarrer le serveur `apache2ctl restart` plus besoin de spécifier /index.html. On arrive directement sur la page par défaut. Donc le problème était bien que dans le fichier de configuration du site, le fichier par défaut n'était pas celui qu'il fallait.  
 
 <img width="484" height="360" alt="image" src="https://github.com/user-attachments/assets/3dbf1f4f-f52b-4636-9d81-3f3c0e75a8a3" />
